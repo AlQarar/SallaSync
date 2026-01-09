@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  
+    <meta charset="UTF-8" />
+    <title>طلبات العملاء</title>
+    <style>
+      /* --- CSS الخاص بترتيب الأعمدة --- */
+.column-order-modal-content {
+        width: 350px;
+        max-width: 90%;
+      }
+.column-list {
+        max-height: 400px;
+        overflow-y: auto;
+border: 1px solid hsl(0, 0%, 80%);
+        border-radius: 10px;
+        padding: 10px;
+        background: #fdfdfd;
+      }
+.dark .column-list {
+        background: #374151; /* gray-700 */
+border-color: #4b5563; /* gray-600 */
+      }
+.column-item {
+        display: flex;
+        justify-content: space-between;
+align-items: center;
+        padding: 8px 12px;
+        margin: 5px 0;
+        background: #f8f8f8;
+        border-radius: 8px;
+        cursor: grab;
+        transition: 0.2s;
+        border: 1px solid #eee;
+      }
+.dark .column-item {
+        background: #4b5563; /* gray-600 */
+border-color: #5a6678;
+      }
+.column-item.dragging {
+        opacity: 0.5;
+        background: #cceeff;
+      }
+.column-item .controls button {
+        border: none;
+        background: none;
+cursor: pointer;
+        font-size: 16px;
+        padding: 0 4px;
+        color: #333;
+      }
+.dark .column-item .controls button {
+         color: #ddd;
+       }
+.column-item .controls button:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+.column-item .drag-handle {
+        cursor: grab;
+        margin-left: 8px;
+color: #888;
+      }
+      .dark .column-item .drag-handle {
+        color: #bbb;
+      }
+.column-item:active {
+        cursor: grabbing;
+      }
+.column-item .drag-handle:active {
+        cursor: grabbing;
+      }
+.save-btn {
+        margin-top: 15px;
+        width: 100%;
+        padding: 8px 16px;
+border: none;
+        background: #2563eb; /* blue-600 */
+        color: white;
+        border-radius: 6px;
+cursor: pointer;
+        font-size: 15px;
+      }
+      .save-btn:hover {
+        background: #1d4ed8; /* blue-700 */
+      }
+.save-btn:active {
+        transform: scale(0.98);
+      }
+      /* --- نهاية CSS ترتيب الأعمدة --- */
+    </style>
+</head>
+<body>
+<div class="p-4 md:p-6">
+    <h2 class="text-2xl font-bold mb-4 dark:text-white">طلبات العملاء</h2>
+    
+    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md mb-6">
+        <h3 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">⚙️ إعدادات مدد التأخير</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label for="delayTemTanfeez" class="text-gray-700 dark:text-gray-300">تم التنفيذ (أيام):</label>
+                    <input type="number" id="delayTemTanfeez" min="0" class="w-24 p-2 border rounded-md dark:bg-gray-700 dark:border-gray-600 bg-gray-50 text-gray-900 dark:text-gray-100">
+                </div>
+                <div class="flex items-center justify-between">
+                    <label for="delayJariTawseel" class="text-gray-700 dark:text-gray-300">جاري التوصيل (أيام):</label>
+                    <input type="number" id="delayJariTawseel" min="0" class="w-24 p-2 border rounded-md dark:bg-gray-700 dark:border-gray-600 bg-gray-50 text-gray-900 dark:text-gray-100">
+                </div>
+            </div>
+            <!-- <div class="md:pl-4">
+                <button id="saveDelaySettingsBtn"
+                    class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-md transition-colors w-full">
+                    💾 حفظ إعدادات مدد التأخير
+                </button>
+                <div id="delaySettingsMessage" class="mt-3 p-3 rounded-lg text-center text-sm font-semibold hidden"></div>
+            </div> -->
+        </div>
+    </div>
+    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <div>
+          <label for="delayed-startDate" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">من تاريخ:</label>
+          <input type="date" id="delayed-startDate" class="w-full p-2 border rounded-md dark:bg-gray-700 dark:border-gray-600">
+        </div>
+        <div>
+          <label for="delayed-endDate" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">إلى تاريخ:</label>
+          <input type="date" id="delayed-endDate" class="w-full p-2 border rounded-md dark:bg-gray-700 dark:border-gray-600">
+        </div>
+            <div>
+<label for="delayed-countryFilter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">الدولة:</label>
+                <select id="delayed-countryFilter" class="w-full p-2 border rounded-md dark:bg-gray-700 dark:border-gray-600"> 
+                    <option value="all">الكل</option>
+                    <option value="السعودية">السعودية</option>
+<option value="الامارات">الامارات</option> 
+                    <option value="البحرين">البحرين</option>
+                    <option value="عمان">عمان</option>
+                    <option value="قطر">قطر</option>
+                </select>
+            </div>
+            <div>
+<label for="delayed-carrierFilter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">شركة الشحن:</label>
+                <select id="delayed-carrierFilter" class="w-full p-2 border rounded-md dark:bg-gray-700 dark:border-gray-600"> 
+                    <option value="all">الكل</option>
+                    <option value="أرامكس">أرامكس</option> 
+<option value="تصل">تصل</option>
+                    <option value="ناجز اكسبريس">ناجز اكسبريس</option>
+                </select>
+            </div>
+        </div>
+        
+<div class="mt-4 flex flex-wrap gap-2 justify-between items-center">
+            <button id="delayed-generate-report-btn" class="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700">📊 توليد التقرير</button> 
+        </div>
+    </div>
+    
+<div class="flex justify-start items-center mb-4 space-x-2 space-x-reverse">
+        <button id="delayed-download-csv-btn" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">⬇️ تحميل XLS</button>
+        <button id="delayed-download-pdf-btn" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700">⬇️ تحميل PDF</button>
+    </div>
+    
+<div id="reportWrapper" class="overflow-x-auto 
+ bg-white dark:bg-gray-800 rounded-lg shadow-md p-4"> 
+        <table id="reportTable" class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                <tr>
+                </tr>
+            </thead>
+<tbody id="reportBody" class="dark:text-gray-300">
+                <tr><td colspan="12" class="text-center p-5">الرجاء الضغط على "توليد التقرير" لعرض البيانات.</td></tr>
+            </tbody> 
+        </table>
+        
+<div id="paginationControls" class="flex flex-wrap 
+justify-center items-center mt-4 gap-3">
+  <div class="flex items-center space-x-2 space-x-reverse">
+    <label for="rowsPerPage" class="text-gray-700 dark:text-gray-300 text-sm">عدد الصفوف في الصفحة:</label>
+    <select id="rowsPerPage" class="p-1 border rounded-md dark:bg-gray-700 dark:border-gray-600 text-sm">
+      <option value="5" selected>5</option>
+      <option value="10">10</option>
+      <option value="25">25</option>
+      <option value="50">50</option>
+    </select>
+  </div>
+    <span id="rowsInfo" class="text-gray-700 dark:text-gray-300 text-sm"></span>
+
+  <div class="flex items-center 
+ space-x-2 space-x-reverse"> 
+    <button id="prevPage" class="bg-gray-600 text-white px-3 py-1 rounded-md hover:bg-gray-700 disabled:opacity-50">السابق</button>
+    <span id="pageInfo" 
+class="text-gray-800 dark:text-gray-700 mx-2 text-sm"></span>
+    <button id="nextPage" class="bg-gray-600 text-white px-3 py-1 rounded-md hover:bg-gray-700 disabled:opacity-50">التالي</button>
+  </div>
+</div>
+
+</div>
+
+<div id="noteDetailsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg w-96 p-6">
+    <h2 class="text-lg font-bold mb-4 text-gray-800 dark:text-gray-100">تفاصيل الملاحظة</h2>
+    <div id="noteDetailsContent" class="text-sm text-gray-700 dark:text-gray-200 space-y-2"></div>
+    <div class="mt-4 flex justify-end">
+      <button id="closeNoteModal" class="bg-red-500 hover:bg-red-600 text-white px-4 py-1 rounded-lg">إغلاق</button>
+    </div>
+  </div> 
+</div>
+
+<div id="columnOrderModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 column-order-modal-content">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-lg font-bold text-gray-800 dark:text-gray-100">ترتيب الأعمدة</h2>
+      <button id="closeColumnOrderModal" class="text-gray-500 dark:text-gray-300 hover:text-red-500 text-2xl">&times;</button>
+    </div>
+    
+    <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+        قم بالسحب والإفلات لترتيب الأعمدة التي ستظهر في الجدول.
+    </p>
+
+    <div class="column-list" id="columnListContainer">
+      </div>
+
+    <button class="save-btn" id="saveColumnOrderBtn"> حفظ الترتيب</button>
+  </div>
+</div>
+</body>
+</html>

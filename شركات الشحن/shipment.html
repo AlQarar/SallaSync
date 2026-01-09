@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>📦 لوحة متابعة شركات الشحن</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { font-family: 'Tajawal', sans-serif; }
+    /* تحسين شكل السكرول بار للقوائم الطويلة */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+  </style>
+</head>
+
+<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-200">
+  <div id="main-content" class="p-4 md:p-8">
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100">متابعة شركات الشحن</h1>
+    <p class="mt-2 text-gray-500 dark:text-gray-400">عرض وتحديث بيانات شركات الشحن من خلال الـ API.</p>
+
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 md:p-8 max-w-4xl mx-auto mt-6">
+      <form id="shippingForm" class="space-y-6">
+        <div>
+          <label for="companySelect" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">اختر شركة الشحن</label>
+          <select id="companySelect" class="w-full p-2 border rounded-md bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+            <option value="">جاري تحميل الشركات...</option>
+          </select>
+        </div>
+
+        <hr class="border-gray-200 dark:border-gray-700">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          
+          <div>
+            <label class="block text-sm mb-2 text-gray-800 dark:text-white">التغطية</label>
+            <input id="coverageText" type="text" class="w-full p-2 border rounded-md bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:border-blue-500 outline-none">
+          </div>
+
+          <div>
+            <label class="block text-sm mb-2 text-gray-800 dark:text-white">تم التنفيذ</label>
+            <input id="isExecuted" type="number" class="w-full p-2 border rounded-md bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:border-blue-500 outline-none">
+          </div>
+
+          <div>
+            <label class="block text-sm mb-2 text-gray-800 dark:text-white">جاري التوصيل</label>
+            <input id="isDelivered" type="number" class="w-full p-2 border rounded-md bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:border-blue-500 outline-none">
+          </div>
+
+          <div>
+            <label class="block text-sm mb-2 text-gray-800 dark:text-white">فترة البحث للطلبات المتاخرة (أيام)</label>
+            <input id="monitoringPeriod" type="number" min="1" class="w-full p-2 border rounded-md bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:border-blue-500 outline-none">
+          </div>
+          
+          <div>
+            <label for="expiredAverageTime" class="block text-sm mb-2 text-gray-800 dark:text-white">فترة البحث للطلبات المنتهية (أيام)</label>
+            <input id="expiredAverageTime" type="number" min="1" class="w-full p-2 border rounded-md bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:border-blue-500 outline-none">
+          </div>
+
+          <div>
+            <label class="block text-sm mb-2 text-gray-800 dark:text-white">مؤشر متوسط فترة التوصيل</label>
+            <input id="avgDeliveryIndicator" type="number" min="1" class="w-full p-2 border rounded-md bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:border-blue-500 outline-none">
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-sm mb-2 text-gray-800 dark:text-white">أرقام واتساب / الهاتف</label>
+            <div id="whatsappTagsContainer" class="flex flex-wrap gap-2 mb-2 min-h-[42px] p-2 border border-gray-200 rounded-md bg-white dark:bg-gray-800 dark:border-gray-600"></div>
+            <div class="flex gap-2">
+                <input id="whatsAppInput" type="text" placeholder="أدخل الرقم ثم اضغط إضافة" 
+                       class="flex-1 p-2 border rounded-md bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:border-blue-500 outline-none">
+                <button type="button" id="addWhatsappBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition duration-200 shadow-sm">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-sm mb-2 text-gray-800 dark:text-white">عناوين البريد الإلكتروني</label>
+            <div id="emailTagsContainer" class="flex flex-wrap gap-2 mb-2 min-h-[42px] p-2 border border-gray-200 rounded-md bg-white dark:bg-gray-800 dark:border-gray-600"></div>
+            <div class="flex gap-2">
+                <input id="emailInput" type="email" placeholder="أدخل الإيميل ثم اضغط إضافة" 
+                       class="flex-1 p-2 border rounded-md bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:border-blue-500 outline-none">
+                <button type="button" id="addEmailBtn" class="bg-green-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition duration-200 shadow-sm">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+          </div>
+          
+        </div>
+
+        <div class="pt-6 border-t border-gray-200 dark:border-gray-700">
+          <button type="button" id="saveBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-md flex justify-center gap-2 transition duration-200">
+            <i class="fas fa-save"></i><span>حفظ القيم</span>
+          </button>
+          <div id="message" class="mt-4 p-3 rounded-lg text-center text-sm hidden font-medium"></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="mt-10">
+      <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-truck-fast text-blue-600"></i> تقارير آخر شركات محدثة
+      </h2>
+      <div class="overflow-x-auto bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700">
+        <table class="min-w-full text-sm text-center text-gray-700 dark:text-gray-300">
+          <thead class="bg-blue-600 text-white">
+            <tr>
+              </tr>
+          </thead>
+          <tbody id="recentReportsTable" class="divide-y divide-gray-200 dark:divide-gray-700"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="./shipment.js"></script>
+</body>
+</html>

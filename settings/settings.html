@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>إعدادات طلبات العملاء</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      body {
+        font-family: "Tajawal", sans-serif;
+        background-color: #1f2937; /* dark:bg-gray-800 */
+        color: #d1d5db; /* dark:text-gray-300 */
+        direction: rtl;
+        padding: 2rem;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: #1f2937; /* dark:bg-gray-800 */
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+          0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-lg */
+      }
+
+      table {
+        width: 100%;
+        margin-bottom: 1.5rem;
+      }
+
+      th,
+      td {
+        padding: 0.75rem;
+        text-align: right;
+        border-bottom: 1px solid #374151; /* dark:border-gray-700 */
+      }
+
+      th {
+        font-weight: 600; /* font-semibold */
+        color: #9ca3af; /* dark:text-gray-400 */
+      }
+
+      input[type="number"] {
+        width: 100px;
+        padding: 0.5rem;
+        border: 1px solid #4b5563; /* dark:border-gray-600 */
+        border-radius: 0.375rem; /* rounded-md */
+        background-color: #374151; /* dark:bg-gray-700 */
+        color: #d1d5db; /* dark:text-gray-300 */
+      }
+
+      .checkbox-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+      }
+
+      /* --- CSS الخاص بترتيب الأعمدة --- */
+      .column-order-modal-content {
+        width: 350px;
+        max-width: 90%;
+        background: #374151; /* dark:bg-gray-700 */
+        color: #d1d5db; /* dark:text-gray-300 */
+        border-radius: 0.5rem; /* rounded-lg */
+        padding: 1.5rem; /* p-6 */
+      }
+      .column-list {
+        max-height: 400px;
+        overflow-y: auto;
+        border: 1px solid #4b5563; /* dark:border-gray-600 */
+        border-radius: 0.625rem; /* rounded-xl */
+        padding: 0.625rem; /* p-2.5 */
+        background: #1f2937; /* dark:bg-gray-800 */
+      }
+      .column-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0.75rem; /* py-2 px-3 */
+        margin: 0.3125rem 0; /* my-1.25 */
+        background: #4b5563; /* dark:bg-gray-600 */
+        border-radius: 0.5rem; /* rounded-lg */
+        cursor: grab;
+        transition: 0.2s;
+        border: 1px solid #5a6678; /* Adjusted border color for dark mode */
+        color: #e5e7eb; /* text-gray-200 */
+      }
+      .column-item.dragging {
+        opacity: 0.5;
+        background: #3b82f6; /* bg-blue-500 */
+      }
+      .column-item .controls button {
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-size: 16px;
+        padding: 0 0.25rem; /* px-1 */
+        color: #d1d5db; /* dark:text-gray-300 */
+      }
+      .column-item .controls button:hover {
+        color: #ffffff; /* text-white */
+      }
+      .column-item .controls button:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+      .column-item .drag-handle {
+        cursor: grab;
+        margin-left: 0.5rem; /* ml-2 */
+        color: #9ca3af; /* dark:text-gray-400 */
+      }
+      .column-item:active {
+        cursor: grabbing;
+      }
+      .column-item .drag-handle:active {
+        cursor: grabbing;
+      }
+      .save-btn {
+        margin-top: 1rem; /* mt-4 */
+        width: 100%;
+        padding: 0.5rem 1rem; /* py-2 px-4 */
+        border: none;
+        background: #2563eb; /* bg-blue-600 */
+        color: white;
+        border-radius: 0.375rem; /* rounded-md */
+        cursor: pointer;
+        font-size: 15px;
+        transition: background-color 0.2s;
+      }
+      .save-btn:hover {
+        background: #1d4ed8; /* hover:bg-blue-700 */
+      }
+      .save-btn:active {
+        transform: scale(0.98);
+      }
+      .modal-close-btn {
+        color: #9ca3af; /* dark:text-gray-400 */
+        font-size: 1.5rem; /* text-2xl */
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+      .modal-close-btn:hover {
+        color: #ef4444; /* hover:text-red-500 */
+      }
+      /* --- نهاية CSS ترتيب الأعمدة --- */
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h2 class="text-2xl font-bold mb-6 text-white">
+        ⚙️ إعدادات طلبات العملاء
+      </h2>
+
+      <div class="mt-8 p-4 bg-gray-800 rounded-lg">
+        <h3 class="text-xl font-semibold mb-4 text-white">
+          أعمدة تقرير طلبات العملاء
+        </h3>
+        <p class="text-gray-400 mb-4">
+          حدد الأعمدة التي تريد عرضها في تقرير طلبات العملاء
+        </p>
+
+        <div class="checkbox-group">
+          <label class="flex items-center space-x-2 space-x-reverse text-white">
+            <input
+              type="checkbox"
+              id="col_orderNumber"
+              class="form-checkbox text-blue-500 rounded focus:ring-blue-500"
+              checked
+            />
+            <span>رقم الطلب</span>
+          </label>
+          <label class="flex items-center space-x-2 space-x-reverse text-white">
+            <input
+              type="checkbox"
+              id="col_status"
+              class="form-checkbox text-blue-500 rounded focus:ring-blue-500"
+              checked
+            />
+            <span>الحالة</span>
+          </label>
+          <label class="flex items-center space-x-2 space-x-reverse text-white">
+            <input
+              type="checkbox"
+              id="col_orderDate"
+              class="form-checkbox text-blue-500 rounded focus:ring-blue-500"
+              checked
+            />
+            <span>تاريخ الطلب</span>
+          </label>
+          <label class="flex items-center space-x-2 space-x-reverse text-white">
+            <input
+              type="checkbox"
+              id="col_lastUpdate"
+              class="form-checkbox text-blue-500 rounded focus:ring-blue-500"
+              checked
+            />
+            <span> تاريخ اخر تحديث</span>
+          </label>
+          <label class="flex items-center space-x-2 space-x-reverse text-white">
+            <input
+              type="checkbox"
+              id="col_delayDays"
+              class="form-checkbox text-blue-500 rounded focus:ring-blue-500"
+              checked
+            />
+            <span>الطلب منذ (يوم)</span>
+          </label>
+          <label class="flex items-center space-x-2 space-x-reverse text-white">
+            <input
+              type="checkbox"
+              id="col_sinceLastUpdate"
+              class="form-checkbox text-blue-500 rounded focus:ring-blue-500"
+              checked
+            />
+            <span>التحديث منذ (يوم)</span>
+          </label>
+          <label class="flex items-center space-x-2 space-x-reverse text-white">
+            <input
+              type="checkbox"
+              id="col_policyNumber"
+              class="form-checkbox text-blue-500 rounded focus:ring-blue-500"
+              checked
+            />
+            <span>رقم البوليصة</span>
+          </label>
+          <label class="flex items-center space-x-2 space-x-reverse text-white">
+            <input
+              type="checkbox"
+              id="col_city"
+              class="form-checkbox text-blue-500 rounded focus:ring-blue-500"
+              checked
+            />
+            <span>المدينة</span>
+          </label>
+          <label class="flex items-center space-x-2 space-x-reverse text-white">
+            <input
+              type="checkbox"
+              id="col_shippingCompany"
+              class="form-checkbox text-blue-500 rounded focus:ring-blue-500"
+              checked
+            />
+            <span>شركة الشحن</span>
+          </label>
+          <label class="flex items-center space-x-2 space-x-reverse text-white">
+            <input
+              type="checkbox"
+              id="col_country"
+              class="form-checkbox text-blue-500 rounded focus:ring-blue-500"
+              checked
+            />
+            <span>الدولة</span>
+          </label>
+          <label class="flex items-center space-x-2 space-x-reverse text-white">
+            <input
+              type="checkbox"
+              id="col_notes"
+              class="form-checkbox text-blue-500 rounded focus:ring-blue-500"
+              checked
+            />
+            <span>الملاحظات</span>
+          </label>
+          <label class="flex items-center space-x-2 space-x-reverse text-white">
+            <input
+              type="checkbox"
+              id="col_coverage"
+              class="form-checkbox text-blue-500 rounded focus:ring-blue-500"
+              checked
+            />
+            <span>التغطية</span>
+          </label>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row gap-3">
+          <button
+            id="saveColumnsBtn"
+            class="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors"
+          >
+            <i class="fas fa-save mr-1"></i> حفظ إعدادات العرض
+          </button>
+          <button
+            id="openColumnOrderModalBtn"
+            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
+          >
+            <i class="fas fa-sort mr-1"></i> ترتيب الأعمدة
+          </button>
+        </div>
+        <div
+          id="columnsMessage"
+          class="mt-3 p-3 rounded-lg text-center text-sm font-semibold hidden"
+        ></div>
+      </div>
+
+      <div id="message" class="mt-4 p-4 rounded-lg hidden"></div>
+    </div>
+
+    <div
+      id="columnOrderModal"
+      class="fixed inset-0 bg-black bg-opacity-75 hidden flex items-center justify-center z-50 p-4"
+    >
+      <div class="column-order-modal-content">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-bold">ترتيب الأعمدة</h2>
+          <button id="closeColumnOrderModal" class="modal-close-btn">
+            &times;
+          </button>
+        </div>
+        <p class="text-sm text-gray-400 mb-3">
+          اسحب وأفلت لترتيب الأعمدة الظاهرة. الترتيب سيُحفظ تلقائيًا عند الحفظ.
+        </p>
+        <div class="column-list" id="columnListContainer"></div>
+        <button class="save-btn" id="saveColumnOrderBtn">حفظ الترتيب</button>
+      </div>
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>تقرير الطلبات المنتهية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      body {
+        font-family: "Tajawal", sans-serif;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 dark:bg-gray-900">
+    <div class="p-4 md:p-8">
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100">
+          تقرير الطلبات المنتهية
+        </h1>
+        <p class="mt-2 text-gray-500 dark:text-gray-400">
+          إحصائيات حول الطلبات التي تم توصيلها بنجاح.
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+          <div>
+            <label
+              for="co-date-from"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              >من تاريخ</label
+            >
+            <input
+              type="date"
+              id="co-date-from"
+              class="w-full p-2 border rounded-md dark:bg-gray-700 dark:border-gray-600 focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div>
+            <label
+              for="co-date-to"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              >إلى تاريخ</label
+            >
+            <input
+              type="date"
+              id="co-date-to"
+              class="w-full p-2 border rounded-md dark:bg-gray-700 dark:border-gray-600 focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div>
+            <label
+              for="co-carrier-select"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              >شركة الشحن</label
+            >
+            <select
+              id="co-carrier-select"
+              class="w-full p-2 border rounded-md dark:bg-gray-700 dark:border-gray-600 focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="all">الكل</option>
+              <option value="أرامكس">أرامكس</option>
+              <option value="تصل">تصل</option>
+              <option value="ناجز اكسبريس">ناجز اكسبريس</option>
+            </select>
+          </div>
+
+          <button
+            id="co-generate-report-btn"
+            class="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700"
+          >
+            📊 عرض الإحصائيات
+          </button>
+        </div>
+      </div>
+      <div
+        id="co-results-container"
+        class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden"
+      >
+        <div
+          class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 flex justify-between items-center"
+        >
+          <div>
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
+              عدد الطلبات المنتهية
+            </p>
+            <p
+              id="co-completed-orders-count"
+              class="text-4xl font-bold text-gray-800 dark:text-gray-200 mt-2"
+            >
+              0
+            </p>
+          </div>
+          <div class="bg-green-100 dark:bg-green-900/50 p-4 rounded-full">
+            <i
+              class="fas fa-check-circle text-2xl text-green-500 dark:text-green-400"
+            ></i>
+          </div>
+        </div>
+        <div
+          class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 flex justify-between items-center"
+        >
+          <div>
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
+              متوسط فترة التوصيل
+            </p>
+            <p class="text-4xl font-bold text-gray-800 dark:text-gray-200 mt-2">
+              <span id="co-average-delivery-time">0</span>
+              <span class="text-lg font-medium text-gray-400">أيام</span>
+            </p>
+          </div>
+          <div class="bg-blue-100 dark:bg-blue-900/50 p-4 rounded-full">
+            <i
+              class="fas fa-shipping-fast text-2xl text-blue-500 dark:text-blue-400"
+            ></i>
+          </div>
+        </div>
+      </div>
+
+      <div id="co-orders-table-container" class="mt-8 hidden">
+        <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">
+          تفاصيل الطلبات
+        </h2>
+        <div class="overflow-x-auto relative shadow-md sm:rounded-lg">
+          <table
+            class="w-full text-sm text-left text-gray-500 dark:text-gray-400"
+          >
+            <thead
+              class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400"
+            >
+              <tr>
+                <th scope="col" class="px-6 py-3">رقم الطلب</th>
+                <th scope="col" class="px-6 py-3">اسم العميل</th>
+                <th scope="col" class="px-6 py-3">شركة الشحن</th>
+                <th scope="col" class="px-6 py-3">تاريخ الطلب</th>
+                <th scope="col" class="px-6 py-3">تاريخ التوصيل</th>
+                <th scope="col" class="px-6 py-3">مدة التوصيل (أيام)</th>
+              </tr>
+            </thead>
+            <tbody id="co-orders-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="co-message-area" class="text-center p-10"></div>
+    </div>
+  </body>
+</html>
